@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Judah Liquors – Loan Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 800px;
+            margin: auto;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+        td, th {
+            padding: 10px;
+            text-align: center;
+        }
+        .btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+        }
+        .whatsapp {
+            background: #25D366;
+            color: white;
+        }
+        .delete {
+            background: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍾 Judah Liquors – Loan Tracker</h1>
+
+    <input type="text" id="name" placeholder="Customer Name">
+    <input type="text" id="phone" placeholder="Phone Number (e.g. 265991234567)">
+    <input type="number" id="amount" placeholder="Loan Amount (MWK)">
+    <button onclick="addLoan()">Add Loan</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Amount (MWK)</th>
+                <th>Status</th>
+                <th>WhatsApp</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody id="loanTable"></tbody>
+    </table>
+</div>
+
+<script>
+let loans = JSON.parse(localStorage.getItem("loans")) || [];
+
+function addLoan() {
+    const name = document.getElementById("name").value;
+    const phone = document.getElementById("phone").value;
+    const amount = document.getElementById("amount").value;
+
+    if (!name || !phone || !amount) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    loans.push({ name, phone, amount });
+    localStorage.setItem("loans", JSON.stringify(loans));
+    displayLoans();
+
+    document.getElementById("name").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("amount").value = "";
+}
+
+function displayLoans() {
+    const table = document.getElementById("loanTable");
+    table.innerHTML = "";
+
+    loans.forEach((loan, index) => {
+        const message = `Hello ${loan.name}, this is Judah Liquors reminder. You currently owe MWK ${loan.amount}. Please settle your balance. Thank you.`;
+
+        const whatsappLink = `https://wa.me/${loan.phone}?text=${encodeURIComponent(message)}`;
+
+        table.innerHTML += `
+            <tr>
+                <td>${loan.name}</td>
+                <td>${loan.phone}</td>
+                <td>${loan.amount}</td>
+                <td style="color:red;">OWING</td>
+                <td>
+                    <a href="${whatsappLink}" target="_blank">
+                        <button class="btn whatsapp">Remind</button>
+                    </a>
+                </td>
+                <td>
+                    <button class="btn delete" onclick="deleteLoan(${index})">X</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function deleteLoan(index) {
+    loans.splice(index, 1);
+    localStorage.setItem("loans", JSON.stringify(loans));
+    displayLoans();
+}
+
+displayLoans();
+</script>
+
+</body>
+</html>
